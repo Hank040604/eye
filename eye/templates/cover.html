@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>眼型辨識系統｜封面</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: "Microsoft JhengHei", sans-serif;
+        }
+
+        .cover-container {
+            background: url("{{ url_for('static', filename='images/cover.png') }}") no-repeat center center/cover;
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            color: white;
+            padding: 0 10vw;
+        }
+
+        .animated-text {
+            font-size: 20px;
+            line-height: 1.8;
+            margin-bottom: 40px;
+            animation: fadeInText 3s ease-in-out forwards, floatUpDown 3s ease-in-out infinite;
+            opacity: 0;
+        }
+
+        @keyframes fadeInText {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes floatUpDown {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .cover-button {
+            padding: 15px 40px;
+            font-size: 20px;
+            background-color: rgba(0, 0, 0, 0.6);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cover-button:hover {
+            background-color: rgba(255, 255, 255, 0.85);
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="cover-container">
+        <div class="animated-text">
+            從嬰兒時期開始，我們就透過眼睛來探索這個世界。<br>
+            對於我們來說，眼睛十分重要。<br>
+            而你，又了解你的眼睛嗎？<br>
+            點擊「開始測試」按鈕，讓我們一起展開探索眼睛之旅吧！
+        </div>
+        <a href="{{ url_for('index') }}">
+            <button class="cover-button">開始測試</button>
+        </a>
+    </div>
+</body>
+</html>

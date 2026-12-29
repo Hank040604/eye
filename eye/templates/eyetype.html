@@ -1,0 +1,76 @@
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>眼型百科</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+    <h1>眼型辨識 Demo</h1>
+    <nav>
+    <ul>
+        <li><a href="{{ url_for('index') }}">測試頁面</a></li>
+        <li><a href="{{ url_for('eyetype') }}">眼型百科</a></li>
+    </ul>
+    </nav>
+    </header>
+    <main>
+        <div class="container">
+            <div class="selector-box">
+                <label for="eyeSelect">選擇你想查看的眼型：</label>
+                <select id="eyeSelect">
+                    <option value="">請選擇</option>
+                    <option value="red_phoenix">丹鳳眼</option>
+                    <option value="drooping">垂眼</option>
+                    <option value="almond">杏仁眼</option>
+                    <option value="willow">柳葉眼</option>
+                    <option value="peach">桃花眼</option>
+                    <option value="auspicious">瑞鳳眼</option>
+                </select>
+    
+                <div class="description" id="eyeDescription">
+                    請從選單中選擇一種眼型以查看介紹。
+                </div>
+            </div>
+    
+            <div class="image-box">
+                <img id="eyeImage" src="{{ url_for('static', filename='images/nothing.jpg') }}" alt="眼型圖片">
+            </div>
+        </div>
+    
+        <script>
+            const eyeSelect = document.getElementById("eyeSelect");
+            const eyeImage = document.getElementById("eyeImage");
+            const eyeDescription = document.getElementById("eyeDescription");
+
+            let descriptionData = {};
+
+            fetch("/static/data/eye_descriptions.json")
+            .then(res => res.json())
+            .then(data => {
+                descriptionData = data;
+            });
+    
+            const imageMap = {
+                red_phoenix: "images/red_phoenix_eye.jpg",
+                drooping: "images/drooping_eye.jpg",
+                almond: "images/almond_eye.jpg",
+                willow: "images/willow_eye.jpg",
+                peach: "images/peach_blossom_eye.jpg",
+                auspicious: "images/auspicious_eye.jpg"
+            };
+    
+            eyeSelect.addEventListener("change", () => {
+                const value = eyeSelect.value;
+                if (value && imageMap[value]) {
+                    eyeImage.src = `/static/${imageMap[value]}`;
+                    eyeDescription.innerText = descriptionData[value] || "（尚無說明）";
+                } else {
+                    eyeImage.src = "/static/images/nothing.jpg";
+                    eyeDescription.innerText = "請從選單中選擇一種眼型以查看介紹。";
+                }
+            });
+        </script>
+    </main>
+</body>
+</html>

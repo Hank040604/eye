@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>測試頁面</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>眼型辨識 Demo</h1>
+        <nav>
+            <ul>
+                <li><a href="{{ url_for('index') }}">測試頁面</a></li>
+                <li><a href="{{ url_for('eyetype') }}">眼型百科</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- 顯示 webcam 畫面 -->
+        <div class="video-wrapper">
+            <video id="video" width="640" height="640" autoplay></video>
+        </div>
+        <br/>
+        <!-- canvas 用來取圖片 -->
+        <canvas id="canvas" width="640" height="640" style="display:none;"></canvas>
+        <div class="action-wrapper">
+            <button id="capture">拍照並辨識</button>
+            <img id="eyePreview" style="margin-top: 20px; width: 200px; display: none;" alt="眼睛圖像預覽">
+            <div class="result-wrapper">
+                <p id="result" class="result-box">請按下拍照開始辨識</p>
+                <p id="makeupAdvice" class="result-box">美妝建議將顯示在這裡。</p>
+            </div>
+        </div>
+        
+    </main>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const context = canvas.getContext('2d');
+        const apiUrl = "api/recognize";
+        const resultBox = document.getElementById('result');
+        const adviceBox = document.getElementById('makeupAdvice');
+
+        const makeupAdvice = {
+            red_phoenix: "強調上揚眼尾，可加強眼線延伸感；搭配深色眼影拉長眼型；上睫毛可略微上翹，營造銳利感。",
+            drooping: "眼線可向上拉提，避免加重下垂感；建議使用珠光眼影提亮眼頭與上眼皮；睫毛集中在眼尾可有拉長效果。",
+            almond: "適合任何妝容；可嘗試貓眼妝提升輪廓感；上睫毛以捲翹為主，下睫毛可略刷強調深邃感。",
+            willow: "可用眼影在眼尾往上暈染以修飾下垂感；眼線建議細長微挑；避免過長下睫毛。",
+            peach: "可用粉紅或紅棕系眼影加強迷濛感；眼線略延長眼尾即可，不需過於銳利；刷翹睫毛讓眼神更有魅力。",
+            auspicious: "可利用深色眼影在眼尾拉長並強調立體感；眼線可稍粗但平滑；睫毛建議加強濃密感來提升華麗感。"
+        };
+
+        // 拍照並辨識功能
+        document.getElementById('capture').addEventListener('click', () => {
+            resultBox.className = 'result-box loading';
+            resultBox.innerText = '辨識中...';
+            adviceBox.innerText = '';
+
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg');
+
+            fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ images: dataUrl })
+            })
+            .then(response => response.json())
+            .then(data => {
+                resultBox.className = 'result-box success';
+                resultBox.innerText = "辨識結果：" + data.result;
+
+                // 假設回傳的 result 對應的 key 也一併回傳
+                const key = Object.keys(makeupAdvice).find(k => data.result.toLowerCase().includes(k.replace('_', ' ')));
+                if (key && makeupAdvice[key]) {
+                    adviceBox.innerText = "💄 美妝建議：" + makeupAdvice[key];
+                } else {
+                    adviceBox.innerText = "找不到對應的建議";
+                }
+
+                // 顯示眼睛預覽圖片（如果有回傳）
+                if (data.eye_image) {
+                    const eyeImg = document.getElementById("eyePreview");
+                    eyeImg.src = data.eye_image;
+                    eyeImg.style.display = "block";
+                }
+            })
+            .catch(error => {
+                resultBox.className = 'result-box';
+                resultBox.innerText = "辨識失敗，請再試一次";
+                adviceBox.innerText = '';
+                console.error("傳送請求錯誤:", error);
+            });
+        });
+
+        // 啟用攝像頭
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => {
+                video.srcObject = stream;
+            })
+            .catch(error => {
+                console.error("無法取得視訊:", error);
+            });
+    </script>
+</body>
+</html>
